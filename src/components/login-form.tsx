@@ -1,99 +1,50 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Mail, Lock, LogIn, Chrome } from "lucide-react"
+import * as React from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-interface LoginFormProps extends React.ComponentProps<"div"> {}
+export default function LoginForm(){
+  const { login } = useAuth();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string|null>(null);
 
-export function LoginForm({ className, ...props }: LoginFormProps) {
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    const res = await login(email, password);
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.message || "Đăng nhập thất bại");
+    }
+  };
+
   return (
-    <div
-      className={cn(
-        "flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4",
-        className
-      )}
-      {...props}
-    >
-      <Card className="w-full max-w-md rounded-2xl border border-slate-200 shadow-xl"
-            header={
-              <div className="space-y-2 text-center">
-                <h2 className="text-3xl font-bold tracking-tight text-slate-900">Welcome Back 👋</h2>
-                <p className="text-slate-600">Sign in to your account !!!^.^</p>
-              </div>
-            }
-      >
-        <div className="p-0">
-          <form className="space-y-6">
-            {/* Email Field */}
-            <div className="grid gap-2">
-              <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  required
-                  className="pl-9"
-                />
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div className="grid gap-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                  Password
-                </label>
-                <a href="#" className="text-sm text-slate-600 hover:underline">
-                  Forgot password?
-                </a>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  required
-                  className="pl-9"
-                />
-              </div>
-            </div>
-
-            {/* Login Button */}
-            <Button type="submit" className="w-full">
-              <LogIn className="mr-2 h-4 w-4" />
-              Login
-            </Button>
-
-            {/* Divider */}
-            <div className="relative flex items-center">
-              <div className="flex-grow border-t border-slate-200" />
-              <span className="mx-2 text-xs text-slate-400">OR</span>
-              <div className="flex-grow border-t border-slate-200" />
-            </div>
-
-            {/* Social Login */}
-            <Button variant="outline" className="w-full">
-              <Chrome className="mr-2 h-4 w-4" />
-              Continue with Google
-            </Button>
-          </form>
-
-          {/* Signup Link */}
-          <div className="mt-6 text-center text-sm text-slate-600">
-            Don&apos;t have an account?{" "}
-            <a href="#" className="font-medium text-slate-900 hover:underline">
-              Sign up
-            </a>
+    <div style={{display:'flex', minHeight:'100vh', alignItems:'center', justifyContent:'center'}}>
+      <div className="card" style={{width:360}}>
+        <h2>Đăng nhập</h2>
+        <form onSubmit={onSubmit}>
+          {error ? <div style={{color:'red', marginBottom:8}}>{error}</div> : null}
+          <div style={{marginBottom:8}}>
+            <label className="small-muted">Email</label>
+            <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com" type="email" required />
           </div>
-        </div>
-      </Card>
+          <div style={{marginBottom:8}}>
+            <label className="small-muted">Mật khẩu</label>
+            <Input value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Mật khẩu" type="password" required />
+          </div>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+            <div style={{display:'flex', alignItems:'center', gap:8}}>
+              <input id="remember" type="checkbox" />
+              <label htmlFor="remember" className="small-muted">Ghi nhớ</label>
+            </div>
+            <a className="small-muted" href="#">Quên mật khẩu?</a>
+          </div>
+          <Button type="submit" className="button">{loading ? "Đang..." : "Đăng nhập"}</Button>
+        </form>
+      </div>
     </div>
-  )
+  );
 }
